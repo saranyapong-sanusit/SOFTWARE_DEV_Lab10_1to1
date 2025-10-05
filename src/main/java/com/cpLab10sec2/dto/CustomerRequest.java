@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public class CustomerRequest {
 	@NotBlank(message="customerName must not be blank")
-	@JsonProperty("customerName")
+	@JsonProperty("name")
 	private String name;
 	
 	@NotBlank(message="Email must not be blank")
@@ -37,5 +37,6 @@ public class CustomerRequest {
 	public void setAddress(AddressRequest address) {
 		this.address = address;
 	}
-
 }
+
+//public record CustomerRequest(String name, String email, AddressRequest address) {}

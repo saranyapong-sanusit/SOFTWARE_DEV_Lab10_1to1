@@ -1,5 +1,6 @@
 package com.cpLab10sec2.web;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,28 +44,52 @@ public class CustomerRestController {
 	}
 
 	@PostMapping
-	public ResponseEntity<?> addCustomer( @RequestBody @Valid CustomerRequest cust,BindingResult br){
-		if(br.hasErrors()) {
-			Map<String,Object> err = new LinkedHashMap<>();
-			err.put("status", 400);
-			err.put("error", "Bad Request");
-			err.put("message", "Validation failed");
-			err.put("fieldError", br.getFieldErrors().stream()
-				.map(fe->Map.of(
-						"field", fe.getField(),
-						"message", fe.getDefaultMessage(),
-						"rejectedValue", fe.getRejectedValue()
-						)).toList());
-			
-			return ResponseEntity.badRequest().body(err);
-			
-		}
-		else {
-			CustomerResponse response = custService.save(cust);
-			return new ResponseEntity<>(response, HttpStatus.OK);
-		}
+//	public ResponseEntity<?> addCustomer( @RequestBody @Valid CustomerRequest cust,BindingResult br){
+//		if(br.hasErrors()) {
+//			Map<String,Object> err = new LinkedHashMap<>();
+//			err.put("status", 400);
+//			err.put("error", "Bad Request");
+//			err.put("message", "Validation failed");
+//			err.put("fieldError", br.getFieldErrors().stream()
+//				.map(fe->Map.of(
+//						"field", fe.getField(),
+//						"message", fe.getDefaultMessage(),
+//						"rejectedValue", fe.getRejectedValue()
+//						)).toList());
+//			
+//			return ResponseEntity.badRequest().body(err);
+//			
+//		}
+//		else {
+//			CustomerResponse response = custService.save(cust);
+//			return new ResponseEntity<>(response, HttpStatus.OK);
+//		}
+//	}
+	public ResponseEntity<?> addCustomer(@RequestBody @Valid CustomerRequest cust, BindingResult br){
+	    if(br.hasErrors()) {
+	        Map<String,Object> err = new LinkedHashMap<>();
+	        err.put("status", 400);
+	        err.put("error", "Bad Request");
+	        err.put("message", "Validation failed");
+	        err.put("fieldError", br.getFieldErrors().stream()
+	            .map(fe -> {
+	                Map<String, Object> m = new HashMap<>();
+	                m.put("field", fe.getField());
+	                m.put("message", fe.getDefaultMessage());
+	                m.put("rejectedValue", fe.getRejectedValue()); // null ก็ได้
+	                return m;
+	            }).toList());
+	        return ResponseEntity.badRequest().body(err);
+	    } else {
+	        CustomerResponse response = custService.save(cust);
+	        Map<String,Object> result = new LinkedHashMap<>();
+	        result.put("customer", response);
+	        return new ResponseEntity<>(result, HttpStatus.OK);
+	    }
 	}
-	
+
+
+
 	@PutMapping("/{id}")
 	public ResponseEntity<?> updateCustomer(@PathVariable Long id,
 			@RequestBody @Valid CustomerRequest custReq){

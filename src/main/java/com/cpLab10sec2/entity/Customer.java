@@ -1,7 +1,9 @@
 package com.cpLab10sec2.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -26,17 +28,18 @@ public class Customer {
 //	private String email;
 //	
 //	private Address address;
-//	
-//	public Customer() {
-//		
-//	}
-//	
-//	public Customer(String name,String email) {
-//		this.name = name;
-//		this.email = email;
-//	}
 	
-	@Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+	public Customer() {
+		
+	}
+	
+	public Customer(String name,String email) {
+		this.name = name;
+		this.email = email;
+	}
+	
+	@Id 
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
 	@NotBlank @Size(max=100)
@@ -45,9 +48,10 @@ public class Customer {
 	@Email @Size(max=120) @Column(unique = true)
 	private String email;
 
-	@OneToOne
-	@JoinColumn(name="customer_id", nullable=false, unique=true, 
-	 foreignKey = @ForeignKey(name="fk_address_customer"))
+	@OneToOne(mappedBy= "customer",
+			cascade = CascadeType.ALL,
+			orphanRemoval = true,
+			fetch = FetchType.LAZY)
 	private Address address;
 
 	public void setAddress(Address address) {
